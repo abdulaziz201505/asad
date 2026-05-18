@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asadbek Market</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f7f6; margin: 0; padding: 0; }
+        .header { background-color: #2c3e50; color: white; padding: 25px; text-align: center; border-bottom: 5px solid #e67e22; }
+        .header h1 { margin: 0; font-size: 32px; }
+        .container { max-width: 900px; margin: 40px auto; background: white; padding: 40px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .hidden { display: none !important; }
+        input, select { width: 100%; padding: 14px; margin: 10px 0 20px 0; border: 2px solid #eee; border-radius: 8px; box-sizing: border-box; font-size: 16px; }
+        input:focus, select:focus { border-color: #3498db; outline: none; }
+        button { background-color: #27ae60; color: white; border: none; padding: 14px; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: bold; width: 100%; transition: 0.3s; }
+        button:hover { opacity: 0.8; }
+        button.logout { background-color: #c0392b; width: auto; float: right; padding: 10px 20px; }
+        button.filter-btn { background-color: #bdc3c7; color: #333; width: auto; margin-right: 5px; margin-bottom: 15px; padding: 10px 20px; }
+        button.filter-btn.active { background-color: #3498db; color: white; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 15px; text-align: left; border-bottom: 1px solid #eee; font-size: 16px; }
+        th { background-color: #f8f9fa; color: #2c3e50; }
+        .kirim { color: #27ae60; font-weight: bold; background-color: #e8f8f5; padding: 5px 10px; border-radius: 4px; }
+        .chiqim { color: #c0392b; font-weight: bold; background-color: #fdedec; padding: 5px 10px; border-radius: 4px; }
+        .rasxod { color: #f39c12; font-weight: bold; background-color: #fef9e7; padding: 5px 10px; border-radius: 4px; }
+        .tolov-usuli { background-color: #eaf2f8; color: #2980b9; padding: 5px 10px; border-radius: 4px; font-weight: bold; }
+        .msg { padding: 15px; margin-bottom: 20px; border-radius: 8px; text-align: center; font-weight: bold; }
+        .ok { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .err { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .totals { margin-top: 25px; font-size: 18px; font-weight: bold; background: #ecf0f1; padding: 20px; border-radius: 8px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 15px; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>🛒 ASADBEK MARKET</h1>
+    </div>
+
+    <div class="container">
+        <div id="msg" class="hidden msg"></div>
+
+        <!-- KIRISH -->
+        <div id="loginDiv">
+            <h2 style="text-align:center; color:#2c3e50;">Tizimga Kirish</h2>
+            <label>Parol:</label>
+            <input type="password" id="parolInput" placeholder="Parolni kiriting">
+            <button onclick="kirish()">KIRISH</button>
+        </div>
+
+        <!-- ISHCHI -->
+        <div id="ishchiDiv" class="hidden">
+            <button class="logout" onclick="chiqish()">Chiqish</button>
+            <h2 style="margin-top:0;">Yangi Hisobot Qo'shish</h2>
+            
+            <label>Operatsiya turi:</label>
+            <select id="turiInput">
+                <option value="kirim">Kirim (Pul keldi)</option>
+                <option value="chiqim">Chiqim (Pul chiqdi)</option>
+                <option value="rasxod">Rasxod (Mahsulot/sarflar)</option>
+            </select>
+
+            <label>To'lov usuli:</label>
+            <select id="tolovInput">
+                <option value="Naqd So'm">Naqd So'm</option>
+                <option value="Karta orqali">Karta orqali</option>
+            </select>
+
+            <label>Summa (so'm):</label>
+            <input type="number" id="summaInput" placeholder="Masalan: 500000">
+
+            <button onclick="qoshish()">QO'SHISH</button>
+        </div>
+
+        <!-- BOSHLIQ -->
+        <div id="boshliqDiv" class="hidden">
+            <button class="logout" onclick="chiqish()">Chiqish</button>
+            <h2 style="margin-top:0;">📊 Asadbek Market Hisoblari</h2>
+            
+            <div>
+                <button class="filter-btn active" onclick="filtrla('1kun', this)">Har Kunlik</button>
+                <button class="filter-btn" onclick="filtrla('3kun', this)">3 Kunlik</button>
+                <button class="filter-btn" onclick="filtrla('1hafta', this)">1 Haftalik</button>
+                <button class="filter-btn" onclick="filtrla('1oy', this)">1 Oylik</button>
+                <button class="filter-btn" onclick="filtrla('hammasi', this)">Hammasi</button>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Sana / Vaqt</th>
+                        <th>Turi</th>
+                        <th>To'lov Usuli</th>
+                        <th>Summa</th>
+                    </tr>
+                </thead>
+                <tbody id="jadvalBody"></tbody>
+            </table>
+
+            <div class="totals">
+                <div>Jami Kirim: <span id="jamiKirim" style="color:green;">0 so'm</span></div>
+                <div>Jami Chiqim/Rasxod: <span id="jamiChiqim" style="color:red;">0 so'm</span></div>
+                <div>Qoldiq: <span id="jamiBalans" style="color:black;">0 so'm</span></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var parollar = {"1234": "boshliq", "0000": "ishchi"};
+        var rol = "";
+        var maLumotlar = [];
+
+        function xabarMatn(text, tur) {
+            var x = document.getElementById("msg");
+            x.innerText = text;
+            x.className = "msg " + (tur === "ok" ? "ok" : "err");
+            setTimeout(function(){ x.className = "hidden msg"; }, 3000);
+        }
+
+        function kirish() {
+            var kiritilganParol = document.getElementById("parolInput").value;
+            if (parollar[kiritilganParol] === "boshliq") {
+                rol = "boshliq";
+                document.getElementById("loginDiv").className = "hidden";
+                document.getElementById("boshliqDiv").className = "";
+                xabarMatn("Xush kelibsiz, Boshliq!", "ok");
+                filtrla('1kun', document.querySelector('.filter-btn'));
+            } else if (parollar[kiritilganParol] === "ishchi") {
+                rol = "ishchi";
+                document.getElementById("loginDiv").className = "hidden";
+                document.getElementById("ishchiDiv").className = "";
+                xabarMatn("Xush kelibsiz, Ishchi!", "ok");
+            } else {
+                xabarMatn("Noto'g'ri parol!", "err");
+            }
+        }
+
+        function chiqish() {
+            rol = "";
+            document.getElementById("loginDiv").className = "";
+            document.getElementById("ishchiDiv").className = "hidden";
+            document.getElementById("boshliqDiv").className = "hidden";
+            document.getElementById("parolInput").value = "";
+        }
+
+        function qoshish() {
+            var turi = document.getElementById("turiInput").value;
+            var tolov = document.getElementById("tolovInput").value;
+            var summa = document.getElementById("summaInput").value;
+
+            // Faqat summani tekshirish (izoh yo'q)
+            if (summa === "" || Number(summa) <= 0) {
+                xabarMatn("Summani to'g'ri kiriting!", "err");
+                return;
+            }
+
+            // Ma'lumotlarni saqlash (izoh yo'q)
+            maLumotlar.push({
+                sana: new Date().getTime(),
+                turi: turi,
+                tolov: tolov,
+                summa: Number(summa)
+            });
+
+            // Faqat summa katagini tozalash
+            document.getElementById("summaInput").value = "";
+            xabarMatn("Muvaffaqiyatli qo'shildi!", "ok");
+        }
+
+        function filtrla(vaqt, tugma) {
+            var tugmalar = document.querySelectorAll('.filter-btn');
+            for(var i=0; i<tugmalar.length; i++) { tugmalar[i].classList.remove('active'); }
+            if(tugma) tugma.classList.add('active');
+
+            var hozir = new Date().getTime();
+            var ms = 0;
+            if(vaqt === '1kun') ms = 86400000;
+            if(vaqt === '3kun') ms = 259200000;
+            if(vaqt === '1hafta') ms = 604800000;
+            if(vaqt === '1oy') ms = 2592000000;
+
+            var jadval = document.getElementById("jadvalBody");
+            jadval.innerHTML = "";
+            var jKirim = 0, jChiqim = 0;
+            var saralangan = maLumotlar.slice().reverse();
+
+            for(var i=0; i<saralangan.length; i++) {
+                var item = saralangan[i];
+                var farq = hozir - item.sana;
+
+                if(vaqt === 'hammasi' || farq <= ms) {
+                    var sanaObj = new Date(item.sana);
+                    var sanaStr = String(sanaObj.getDate()).padStart(2, '0') + "/" + String(sanaObj.getMonth() + 1).padStart(2, '0') + "/" + sanaObj.getFullYear() + " " + String(sanaObj.getHours()).padStart(2, '0') + ":" + String(sanaObj.getMinutes()).padStart(2, '0');
+
+                    var tr = document.createElement("tr");
+                    // Izoh ustunini olib tashladim
+                    tr.innerHTML = "<td>" + sanaStr + "</td>" +
+                                   "<td><span class='" + item.turi + "'>" + item.turi.toUpperCase() + "</span></td>" +
+                                   "<td><span class='tolov-usuli'>" + item.tolov + "</span></td>" +
+                                   "<td style='font-weight:bold;'>" + item.summa.toLocaleString('uz-UZ') + " so'm</td>";
+                    jadval.appendChild(tr);
+
+                    if(item.turi === "kirim") { jKirim += item.summa; } 
+                    else { jChiqim += item.summa; }
+                }
+            }
+
+            // Ustun soni 4taga kamaydi, shuning uchun colspan='4' qildim
+            if(jadval.innerHTML === "") {
+                jadval.innerHTML = "<tr><td colspan='4' style='text-align:center; color:#999; padding:30px;'>Bu davrda hech qanday hisobot yo'q.</td></tr>";
+            }
+
+            document.getElementById("jamiKirim").innerText = jKirim.toLocaleString('uz-UZ') + " so'm";
+            document.getElementById("jamiChiqim").innerText = jChiqim.toLocaleString('uz-UZ') + " so'm";
+            var balans = jKirim - jChiqim;
+            document.getElementById("jamiBalans").innerText = (balans >= 0 ? "+" : "") + balans.toLocaleString('uz-UZ') + " so'm";
+            document.getElementById("jamiBalans").style.color = balans >= 0 ? "green" : "red";
+        }
+
+        document.getElementById("parolInput").addEventListener("keyup", function(event) {
+            if (event.keyCode === 13) { event.preventDefault(); kirish(); }
+        });
+    </script>
+</body>
+</html>
